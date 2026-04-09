@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MineGuard — E-Portfolio | Project Phase 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --bg:       #0a0e0a;
+  --bg2:      #0f140f;
+  --bg3:      #141a14;
+  --surface:  #181f18;
+  --border:   rgba(74,180,74,0.14);
+  --border2:  rgba(74,180,74,0.28);
+  --green:    #4ab44a;
+  --green-lt: #72d672;
+  --green-bg: rgba(74,180,74,0.07);
+  --amber:    #e8a520;
+  --amber-lt: #f5c250;
+  --amber-bg: rgba(232,165,32,0.07);
+  --red:      #c04040;
+  --red-bg:   rgba(192,64,64,0.07);
+  --text:     #d4e8d4;
+  --muted:    #607860;
+  --dim:      #3a4e3a;
+  --card:     rgba(20,26,20,0.85);
+  --mono:     'Space Mono', monospace;
+  --serif:    'DM Serif Display', serif;
+  --sans:     'DM Sans', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 1000;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.04) 2px,
+    rgba(0,0,0,0.04) 4px
+  );
+  pointer-events: none;
+}
+
+/* ── SCROLL PROGRESS ── */
+#prog {
+  position: fixed; top: 0; left: 0; height: 2px; z-index: 999;
+  background: linear-gradient(90deg, var(--green), var(--amber));
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* ── TOP NAV ── */
+.topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,14,10,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  display: flex; align-items: center;
+  padding: 0 40px;
+  height: 56px;
+}
+.nav-brand {
+  font-family: var(--mono);
+  font-size: 0.85rem; font-weight: 700;
+  color: var(--green-lt);
+  letter-spacing: 0.06em;
+  margin-right: 48px;
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-brand::before {
+  content: '▶';
+  font-size: 0.55rem;
+  color: var(--green);
+  animation: blink 1.6s step-end infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.nav-links {
+  display: flex; align-items: center; gap: 2px;
+  overflow-x: auto; flex: 1;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-link {
+  font-family: var(--mono);
+  font-size: 0.62rem; font-weight: 400;
+  color: var(--muted); text-decoration: none;
+  padding: 6px 12px; border-radius: 3px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+  border: 1px solid transparent;
+}
+.nav-link:hover { color: var(--text); background: var(--green-bg); }
+.nav-link.active { color: var(--green-lt); border-color: var(--border2); background: var(--green-bg); }
+
+.nav-badge {
+  margin-left: auto; flex-shrink: 0;
+  font-family: var(--mono); font-size: 0.6rem;
+  color: var(--amber); letter-spacing: 0.1em;
+  border: 1px solid rgba(232,165,32,0.3);
+  padding: 3px 10px; border-radius: 3px;
+  background: var(--amber-bg);
+}
+
+/* ── MAIN LAYOUT ── */
+.main { padding-top: 56px; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  align-items: end;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 80%, rgba(74,180,74,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 80% 20%, rgba(232,165,32,0.04) 0%, transparent 60%),
+    var(--bg);
+}
+.hero-grid {
+  position: absolute; inset: 0; opacity: 0.04;
+  background-image:
+    linear-gradient(var(--green) 1px, transparent 1px),
+    linear-gradient(90deg, var(--green) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+/* Fade grid toward bottom */
+.hero-grid::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 60%, var(--bg) 100%);
+}
+
+.hero-left {
+  position: relative; z-index: 2;
+  padding: 100px 72px 80px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 100vh;
+}
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 0.65rem; color: var(--green);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-tag::before { content: '//'; color: var(--dim); }
+
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(4rem, 8vw, 7.5rem);
+  font-weight: 400; line-height: 0.92;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.hero-title span {
+  color: var(--green-lt);
+  font-style: italic;
+}
+.hero-subtitle {
+  font-family: var(--mono);
+  font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+  color: var(--amber);
+  letter-spacing: 0.04em;
+  margin-bottom: 36px;
+  text-transform: uppercase;
+}
+.hero-desc {
+  font-family: var(--sans);
+  font-size: 1rem; font-weight: 300;
+  color: var(--muted); max-width: 560px;
+  line-height: 1.85; margin-bottom: 48px;
+}
+
+.hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.65rem; color: var(--muted);
+  line-height: 1.5;
+}
+.chip b { color: var(--green); font-weight: 700; }
+
+.hero-right {
+  position: relative; z-index: 2;
+  padding: 80px 40px 80px 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.stat-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px;
+  margin-bottom: 12px;
+}
+.stat-label {
+  font-family: var(--mono);
+  font-size: 0.58rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--dim);
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-family: var(--mono);
+  font-size: 1.6rem; font-weight: 700;
+  color: var(--green-lt);
+  line-height: 1;
+}
+.stat-sub {
+  font-size: 0.72rem; color: var(--muted);
+  margin-top: 4px;
+}
+.status-row {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 0.62rem; color: var(--muted);
+  margin-top: 6px;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:0.5; transform:scale(0.8)} }
+
+/* ── TEAM STRIP ── */
+.team-strip {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 72px;
+}
+.strip-label {
+  font-family: var(--mono);
+  font-size: 0.62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.18em;
+  color: var(--green); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.strip-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.team-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.team-card:hover { border-color: var(--border2); background: var(--green-bg); }
+.team-avatar {
+  width: 36px; height: 36px; border-radius: 2px;
+  background: var(--green-bg);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.65rem; font-weight: 700;
+  color: var(--green); flex-shrink: 0;
+}
+.team-name { font-size: 0.82rem; font-weight: 500; color: var(--text); }
+.team-usn { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+
+/* ── SECTIONS ── */
+.section {
+  padding: 80px 72px;
+  border-top: 1px solid var(--border);
+  position: relative;
+}
+.section-header { margin-bottom: 44px; }
+.section-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.2em;
+  color: var(--green); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-eyebrow::before { content: '['; color: var(--dim); }
+.section-eyebrow::after  { content: ']'; color: var(--dim); }
+h2 {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+  font-weight: 400; line-height: 1.1;
+  color: var(--text);
+}
+h3 {
+  font-family: var(--mono);
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--amber); margin-bottom: 14px;
+}
+p { margin-bottom: 14px; font-weight: 300; font-size: 0.95rem; color: #a0bca0; }
+p:last-child { margin-bottom: 0; }
+p em { color: var(--text); font-style: normal; font-weight: 400; }
+
+/* ── PROSE CARD ── */
+.pcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px; padding: 28px 32px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.pcard::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px; background: var(--amber);
+  border-radius: 4px 0 0 4px;
+}
+.pcard:last-of-type { margin-bottom: 0; }
+
+/* ── REFLECTION ── */
+.reflection {
+  border: 1px solid rgba(74,180,74,0.18);
+  border-left: 2px solid var(--green);
+  background: var(--green-bg);
+  border-radius: 0 4px 4px 0;
+  padding: 24px 28px; margin-top: 28px;
+}
+.ref-header {
+  font-family: var(--mono);
+  font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.18em; color: var(--green);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.ref-header::before { content: '>>'; color: var(--dim); }
+.reflection p { color: #708c70; font-size: 0.88rem; line-height: 1.8; }
+
+/* ── OBJECTIVES ── */
+.obj-grid { display: flex; flex-direction: column; gap: 10px; }
+.obj-item {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 4px; padding: 22px 26px;
+  display: grid; grid-template-columns: 64px 1fr; gap: 20px;
+  align-items: start; transition: border-color 0.2s;
+}
+.obj-item:hover { border-color: var(--border2); }
+.obj-num {
+  font-family: var(--mono);
+  font-size: 2.4rem; font-weight: 700;
+  color: rgba(74,180,74,0.15); line-height: 1; padding-top: 2px;
+}
+.obj-text { font-size: 0.93rem; font-weight: 300; line-height: 1.75; color: #a0bca0; padding-top: 8px; }
+
+/* ── LIT SURVEY TABLE ── */
+.table-wrap {
+  border: 1px solid var(--border); border-radius: 4px;
+  overflow: hidden; overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+thead tr { background: var(--bg3); }
+th {
+  padding: 13px 16px; text-align: left;
+  font-family: var(--mono);
+  font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--amber); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  color: #809880; vertical-align: top; line-height: 1.55;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { background: var(--card); transition: background 0.15s; }
+tbody tr:hover { background: var(--bg3); }
+td:first-child {
+  font-family: var(--mono); font-size: 0.7rem;
+  color: var(--dim); font-weight: 700;
+}
+
+/* ── GAP GRID ── */
+.gap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gap-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 4px; padding: 22px 24px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s;
+}
+.gap-card:hover { border-color: rgba(192,64,64,0.3); }
+.gap-card::before {
+  content: '';
+  position: absolute; right: -20px; top: -20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: var(--red-bg);
+  pointer-events: none;
+}
+.gap-num {
+  font-family: var(--mono);
+  font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  color: var(--red); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.gap-num::before { content: '⚠'; font-size: 0.7rem; }
+.gap-card p { font-size: 0.87rem; color: #809880; margin: 0; line-height: 1.68; }
+
+/* ── BLOCK DIAGRAM ── */
+.blockdiagram {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 4px; padding: 32px 24px; margin-top: 16px;
+  overflow-x: auto;
+}
+.flow {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 6px; min-width: 600px;
+}
+.flow-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 3px; padding: 12px 16px;
+  text-align: center; min-width: 112px;
+  font-size: 0.75rem; line-height: 1.45;
+}
+.flow-box.amber { border-color: rgba(232,165,32,0.35); background: var(--amber-bg); }
+.flow-box.green { border-color: rgba(74,180,74,0.3); background: var(--green-bg); }
+.flow-box.red  { border-color: rgba(192,64,64,0.3); background: var(--red-bg); }
+.flow-box strong { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; font-family: var(--mono); }
+.flow-box.amber strong { color: var(--amber-lt); }
+.flow-box.green strong { color: var(--green-lt); }
+.flow-box.red  strong  { color: #e07070; }
+.flow-box small { color: var(--muted); font-size: 0.68rem; }
+.arrow { color: var(--dim); font-family: var(--mono); font-size: 1rem; flex-shrink: 0; }
+
+/* ── METHODOLOGY TIMELINE ── */
+.timeline { position: relative; padding-left: 52px; }
+.timeline::before {
+  content: ''; position: absolute; left: 15px; top: 8px; bottom: 8px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--amber), var(--green));
+}
+.tl-item { position: relative; margin-bottom: 30px; }
+.tl-item:last-child { margin-bottom: 0; }
+.tl-dot {
+  position: absolute; left: -52px; top: 0;
+  width: 32px; height: 32px; border-radius: 2px;
+  background: var(--bg2); border: 1px solid var(--amber);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+  color: var(--amber); z-index: 1;
+}
+.tl-title {
+  font-size: 0.9rem; font-weight: 500; margin-bottom: 6px;
+  color: var(--text);
+}
+.tl-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.65; }
+
+/* ── TOOLS ── */
+.tools-section { display: flex; flex-direction: column; gap: 14px; }
+.tools-category {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 4px; padding: 22px 24px;
+}
+.tools-cat-label {
+  font-family: var(--mono);
+  font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.16em;
+  color: var(--dim); margin-bottom: 14px;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.tag {
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--muted); padding: 5px 12px; border-radius: 2px;
+  font-family: var(--mono); font-size: 0.68rem; font-weight: 400;
+}
+.tag.amber { color: var(--amber-lt); border-color: rgba(232,165,32,0.22); background: var(--amber-bg); }
+.tag.green { color: var(--green-lt); border-color: rgba(74,180,74,0.22); background: var(--green-bg); }
+
+/* ── CHECKLIST ── */
+.checklist { display: flex; flex-direction: column; gap: 10px; }
+.check-item {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 0.88rem; font-weight: 300; color: #a0bca0;
+}
+.check-icon {
+  width: 22px; height: 22px; border-radius: 2px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.62rem; font-weight: 700;
+}
+.check-icon.done    { background: var(--green-bg); color: var(--green-lt); border: 1px solid rgba(74,180,74,0.3); }
+.check-icon.pending { background: var(--bg3); color: var(--dim); border: 1px solid var(--border); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  padding: 28px 72px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-left { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); line-height: 1.7; }
+.footer-left strong { color: var(--green); font-weight: 700; display: block; margin-bottom: 2px; }
+.footer-right { font-family: var(--mono); font-size: 0.65rem; color: var(--dim); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) {
+  .topnav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 80px 28px 48px; min-height: auto; }
+  .hero-right { display: none; }
+  .team-strip, .section, footer { padding-left: 24px; padding-right: 24px; }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  .gap-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- ══ TOP NAV ══ -->
+<nav class="topnav">
+  <div class="nav-brand">MineGuard</div>
+  <div class="nav-links">
+    <a class="nav-link active" href="#home">00 · Overview</a>
+    <a class="nav-link" href="#problem">01 · Problem</a>
+    <a class="nav-link" href="#objectives">02 · Objectives</a>
+    <a class="nav-link" href="#literature">03 · Literature</a>
+    <a class="nav-link" href="#gap">04 · Gap</a>
+    <a class="nav-link" href="#solution">05 · Solution</a>
+    <a class="nav-link" href="#methodology">06 · Methodology</a>
+    <a class="nav-link" href="#tools">07 · Tools</a>
+    <a class="nav-link" href="#reflection">08 · Reflection</a>
+  </div>
+  <div class="nav-badge">PHASE 1 · REVIEW 1</div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- HERO -->
+  <section id="home" style="border:none; padding:0;">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+
+      <div class="hero-left">
+        <div class="hero-tag">Autonomous Aerial Detection System</div>
+        <h1 class="hero-title">Mine<span>Guard</span></h1>
+        <div class="hero-subtitle">Landmine Detection · Phase 1 E-Portfolio</div>
+        <p class="hero-desc">
+          A drone-based detection platform that fuses metal detection and thermal imaging to locate, geo-tag, and map subsurface landmines — autonomously, at a safe distance, without placing any human at risk.
+        </p>
+        <div class="hero-chips">
+          <div class="chip"><b>Branch</b> Electronics &amp; Communication Engineering</div>
+          <div class="chip"><b>Institution</b> BITM Ballari (Autonomous, VTU)</div>
+          <div class="chip"><b>Guide</b> Dr. Naseeruddin, Asst. HOD · ECE</div>
+          <div class="chip"><b>Coordinator</b> Dr. Naseeruddin</div>
+          <div class="chip"><b>HOD</b> Dr. Sadyojatha K.M, Professor &amp; HOD · ECE</div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="stat-panel">
+          <div class="stat-label">Global Active Mines</div>
+          <div class="stat-value">110M+</div>
+          <div class="stat-sub">Across 60+ countries</div>
+          <div class="status-row"><span class="status-dot"></span> Ongoing humanitarian crisis</div>
+        </div>
+        <div class="stat-panel">
+          <div class="stat-label">Detection Approach</div>
+          <div class="stat-value">2×</div>
+          <div class="stat-sub">Dual-sensor fusion payload</div>
+          <div class="status-row"><span class="status-dot"></span> Metal + Thermal cross-validation</div>
+        </div>
+        <div class="stat-panel">
+          <div class="stat-label">System Status</div>
+          <div class="stat-value">PH1</div>
+          <div class="stat-sub">Conceptual design complete</div>
+          <div class="status-row"><span class="status-dot"></span> Phase 2: Hardware integration</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM -->
+    <div class="team-strip">
+      <div class="strip-label">Team Members</div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">AR</div>
+          <div><div class="team-name">A Mohammed Rahil</div><div class="team-usn">3BR23EC001</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">MI</div>
+          <div><div class="team-name">B I Mohammed Iqlas</div><div class="team-usn">3BR23EC015</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">DN</div>
+          <div><div class="team-name">Danish</div><div class="team-usn">3BR23EC038</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">GV</div>
+          <div><div class="team-name">G Sree Vidya</div><div class="team-usn">3BR23EC045</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">MS</div>
+          <div><div class="team-name">Mohammed Shabaz S</div><div class="team-usn">3BR23EC102</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">ST</div>
+          <div><div class="team-name">Shaistha Tabasum</div><div class="team-usn">3BR23EC149</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM STATEMENT -->
+  <section id="problem" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">01 · Problem Statement</div>
+      <h2>The Hidden Threat Beneath Our Feet</h2>
+    </div>
+    <div class="pcard">
+      <h3>General Description</h3>
+      <p>Landmines buried in post-conflict zones continue to threaten civilian lives and render vast tracts of land unusable for agriculture, infrastructure, and resettlement — often decades after conflicts end. With an estimated 110 million active landmines spread across 60+ countries, the scale of the problem demands a smarter, safer response.</p>
+    </div>
+    <div class="pcard">
+      <h3>Current Limitations</h3>
+      <p>Current methods depend on trained deminers physically traversing suspect areas with handheld detectors — a process that is slow, expensive, and profoundly dangerous. Existing semi-automated systems still require operators near hazardous zones, offering only marginal safety improvement.</p>
+    </div>
+    <div class="pcard">
+      <h3>Importance &amp; Context</h3>
+      <p>The humanitarian and economic consequences are severe: lost lives, amputations, widespread trauma, and land that cannot be farmed or inhabited. There is a critical need for a solution that is technically sound and practically deployable in resource-constrained environments. An autonomous aerial system directly addresses the core problem: the need for humans to be physically present in danger zones.</p>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>Our interest originated from the ongoing reality that landmine casualties are not confined to the past but continue to occur today. Initially, we approached the problem as a purely hardware-focused challenge. However, insights from our Guide helped us realize that the core issue extends beyond sensor capability, emphasizing the importance of safe autonomous deployment and effective data fusion. Further refinement came from the PRC review, which highlighted real-world constraints such as varying terrain conditions, limited battery life, and the serious implications of false negatives. These factors significantly reshaped and deepened our understanding of the problem.</p>
+    </div>
+  </section>
+
+  <!-- OBJECTIVES -->
+  <section id="objectives" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">02 · Objectives</div>
+      <h2>What We Set Out to Achieve</h2>
+    </div>
+    <div class="obj-grid">
+      <div class="obj-item">
+        <div class="obj-num">01</div>
+        <div class="obj-text">Design and develop an autonomous drone system that scans suspected landmine fields by following a pre-programmed flight path without any manual intervention during operation.</div>
+      </div>
+      <div class="obj-item">
+        <div class="obj-num">02</div>
+        <div class="obj-text">Detect subsurface landmines accurately by integrating a metal detector coil and thermal camera with a sensor fusion algorithm that minimises false detections.</div>
+      </div>
+      <div class="obj-item">
+        <div class="obj-num">03</div>
+        <div class="obj-text">Geo-tag and map every detected threat using a GPS module and display real-time detection data on a ground control station dashboard accessible from a safe distance.</div>
+      </div>
+      <div class="obj-item">
+        <div class="obj-num">04</div>
+        <div class="obj-text">Eliminate human exposure during landmine survey operations by replacing dangerous manual ground sweeping with a fully autonomous aerial detection system.</div>
+      </div>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>Our initial goals were broad and ambitious, essentially centered around the idea of building a drone capable of detecting landmines. However, the PRC sessions encouraged us to refine these goals into clearly measurable and well-defined objectives. This involved explicitly defining “accuracy” through sensor fusion with established false-positive thresholds, and translating “safe distance” into practical operational terms. Additionally, our Guide emphasized the importance of geo-tagging and a real-time dashboard, helping us understand that detection alone is insufficient without actionable, mapped data for effective use in real-world scenarios.</p>
+    </div>
+  </section>
+
+  <!-- LITERATURE SURVEY -->
+  <section id="literature" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">03 · Literature Survey</div>
+      <h2>What Research Already Tells Us</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Authors</th>
+            <th>Year</th>
+            <th>Methodology</th>
+            <th>Key Limitation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>01</td>
+            <td>UAV-based Landmine Detection using Thermal Imaging</td>
+            <td>J. Smith et al.</td>
+            <td>2021</td>
+            <td>Thermal cameras on drones detecting buried mine temperature anomalies</td>
+            <td>Low accuracy for deep-buried mines; sensitive to weather variation</td>
+          </tr>
+          <tr>
+            <td>02</td>
+            <td>Metal Detection System for Buried Object Detection</td>
+            <td>R. Kumar et al.</td>
+            <td>2020</td>
+            <td>Pulse induction metal detector for metallic mine detection</td>
+            <td>Cannot detect non-metallic (plastic) mines</td>
+          </tr>
+          <tr>
+            <td>03</td>
+            <td>Drone-based GPR for Mine Detection</td>
+            <td>A. Lee et al.</td>
+            <td>2022</td>
+            <td>Ground Penetrating Radar integrated with UAV for subsurface scanning</td>
+            <td>High cost; complex real-time data processing</td>
+          </tr>
+          <tr>
+            <td>04</td>
+            <td>Multi-Sensor Fusion for Landmine Detection</td>
+            <td>S. Patel et al.</td>
+            <td>2019</td>
+            <td>Combined metal detector, thermal sensor, and image processing</td>
+            <td>Increased system complexity and power consumption</td>
+          </tr>
+          <tr>
+            <td>05</td>
+            <td>AI-based Object Classification in UAV Detection Systems</td>
+            <td>K. Reddy et al.</td>
+            <td>2023</td>
+            <td>CNN model to classify mine vs. debris in drone-captured data</td>
+            <td>Requires large labelled dataset and high onboard processing power</td>
+          </tr>
+          <tr>
+            <td>06</td>
+            <td>Autonomous Drone Navigation for Area Scanning</td>
+            <td>M. Singh et al.</td>
+            <td>2021</td>
+            <td>Waypoint-based grid navigation using GPS</td>
+            <td>Coverage accuracy depends on GPS precision and environmental factors</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>A review of existing literature highlighted a fundamental trade-off in current approaches: single-sensor systems are cost-effective and simple but lack reliability, whereas multi-sensor fusion enhances accuracy at the expense of increased complexity and power consumption. Among the studies, the 2023 CNN-based paper stood out by demonstrating the potential of AI-driven classification, while also revealing a significant limitation — the scarcity of domain-specific data. A consistent pattern across all six papers was the absence of a solution that achieves full autonomy combined with real-time geo-mapping at a low cost. This gap helped define and guide our own approach.</p>
+    </div>
+  </section>
+
+  <!-- RESEARCH GAP -->
+  <section id="gap" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">04 · Research Gap</div>
+      <h2>Where Current Work Falls Short</h2>
+    </div>
+    <div class="gap-grid">
+      <div class="gap-card">
+        <div class="gap-num">Gap 01</div>
+        <p>No existing low-cost system combines metal detection and thermal sensing with full autonomous aerial navigation and real-time geo-mapping in a single integrated platform.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-num">Gap 02</div>
+        <p>Current multi-sensor systems lack fusion logic specifically tuned to reduce false positives in varied terrain conditions without requiring high computational resources.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-num">Gap 03</div>
+        <p>Most UAV-based detection research is conducted in controlled environments; practical deployment constraints such as battery endurance during area scanning missions are under-studied.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-num">Gap 04</div>
+        <p>Existing systems do not provide an operator-accessible ground control dashboard aggregating GPS-tagged detection events in real time, limiting their field operational utility.</p>
+      </div>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>Differentiating between a “gap” and a “limitation” required careful analysis. A limitation refers to an inherent constraint within an existing method—for example, the difficulty thermal imaging faces in detecting deeply buried mines. In contrast, a gap represents an unmet opportunity that current research has not successfully addressed. While limitations define the upper boundary of what existing approaches can achieve, gaps highlight the unexplored space that remains. Our Guide emphasized that identifying a gap is only meaningful if it is directly addressed by our proposed solution. This insight pushed us to ensure that each identified gap was explicitly linked to a corresponding design decision in MineGuard.</p>
+    </div>
+  </section>
+
+  <!-- PROPOSED SOLUTION -->
+  <section id="solution" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">05 · Proposed Solution</div>
+      <h2>MineGuard: A Conceptual Framework</h2>
+    </div>
+    <div class="pcard">
+      <h3>High-Level Concept</h3>
+      <p>MineGuard is an autonomous aerial detection platform. A drone equipped with a dual-sensor payload follows a pre-programmed grid flight path over a suspect area. Onboard, signals from both sensors are cross-validated. When a threat signature is confirmed, the system records the GPS coordinates and transmits a real-time alert to a ground control station — with no human required to enter the area.</p>
+      <p>The system operates across three functional layers: <em>Navigate</em> (autonomous GPS-guided area coverage), <em>Detect</em> (multi-sensor data acquisition and fusion), and <em>Report</em> (geo-tagging, threat mapping, and GCS transmission).</p>
+    </div>
+    <div class="blockdiagram">
+      <div class="flow">
+        <div class="flow-box amber"><strong>Flight Path</strong><small>Pre-programmed grid</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-box green"><strong>Drone Navigation</strong><small>GPS-guided autonomous</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-box amber"><strong>Dual Sensor Payload</strong><small>Metal coil + thermal</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-box green"><strong>Sensor Fusion</strong><small>Cross-validation logic</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-box red"><strong>Threat Decision</strong><small>Mine / No mine</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-box green"><strong>Geo-Tag + GCS</strong><small>GPS log &amp; RF alert</small></div>
+      </div>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>The idea of using dual-sensor fusion was directly informed by existing literature, which consistently indicated that no single sensor can provide reliable detection on its own. Building on the work of Patel et al. (2019), which demonstrated that combining multiple sensors enhances detection performance despite increased complexity, we chose to extend this approach rather than develop a completely new method. Several alternatives were evaluated and ruled out: Ground Penetrating Radar (GPR) was too heavy and costly for a compact drone platform, chemical sensors lacked sufficient maturity for dependable use, and visual-only systems were ineffective in detecting buried mines. Ultimately, the combination of metal detection and thermal sensing provided the most practical balance between cost, weight, and detection capability within our project constraints.</p>
+    </div>
+  </section>
+
+  <!-- METHODOLOGY -->
+  <section id="methodology" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">06 · Methodology</div>
+      <h2>Our Conceptual Approach</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">1</div>
+        <div class="tl-title">Problem Definition &amp; Requirements Analysis</div>
+        <div class="tl-desc">Define operational requirements, safety constraints, area coverage specifications, and detection accuracy targets before any component selection.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">2</div>
+        <div class="tl-title">Component Selection &amp; System Architecture</div>
+        <div class="tl-desc">Select the drone frame, ESP32 microcontroller, metal detector coil, thermal camera, GPS module, and RF communication module based on weight and power budgets.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">3</div>
+        <div class="tl-title">Autonomous Navigation Design</div>
+        <div class="tl-desc">Design the waypoint-based grid flight path algorithm and integrate GPS-guided navigation to ensure complete coverage of the target area.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">4</div>
+        <div class="tl-title">Sensor Integration &amp; Fusion Logic</div>
+        <div class="tl-desc">Mount sensors on the drone frame in parallel with developing the fusion algorithm that cross-validates metal and thermal signals to reduce false positives.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">5</div>
+        <div class="tl-title">Ground Control Station Development</div>
+        <div class="tl-desc">Build the GCS dashboard to receive real-time RF data, display GPS-tagged threat locations on a map, and log all detection events.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">6</div>
+        <div class="tl-title">Testing, Validation &amp; Iteration</div>
+        <div class="tl-desc">Conduct controlled trials, analyse detection accuracy, identify failure modes, and iterate on fusion parameters and navigation coverage patterns.</div>
+      </div>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>Developing a clear methodology proved more challenging than expected. Our initial approach was overly simplistic, following a vague sequence of “plan, build, test.” With guidance from our mentor, we reframed the process by focusing on dependencies—identifying what prerequisites must be in place before progressing to the next stage. This shift transformed our approach from a loose sequence into a well-structured workflow. A key difficulty was determining where sensor fusion development should fit within this pipeline. Our mentor clarified that it should be developed in parallel with hardware integration rather than as a subsequent step, allowing for continuous and iterative calibration. This was a critical insight that we likely would not have identified on our own.</p>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="tools" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">07 · Tools &amp; Technologies</div>
+      <h2>The Building Blocks</h2>
+    </div>
+    <div class="tools-section">
+      <div class="tools-category">
+        <div class="tools-cat-label">Hardware Platform</div>
+        <div class="tags">
+          <span class="tag amber">Quadcopter Drone Frame</span>
+          <span class="tag amber">ESP32 Microcontroller</span>
+          <span class="tag amber">GPS Module</span>
+          <span class="tag amber">RF Communication Module</span>
+          <span class="tag amber">LiPo Battery System</span>
+          <span class="tag amber">Flight Controller</span>
+        </div>
+      </div>
+      <div class="tools-category">
+        <div class="tools-cat-label">Sensing Technologies</div>
+        <div class="tags">
+          <span class="tag green">Metal Detector Coil (Inductive)</span>
+          <span class="tag green">Thermal / IR Camera</span>
+          <span class="tag green">Sensor Fusion Algorithm</span>
+        </div>
+      </div>
+      <div class="tools-category">
+        <div class="tools-cat-label">Software &amp; Development Environment</div>
+        <div class="tags">
+          <span class="tag">Embedded C / Arduino IDE</span>
+          <span class="tag">Python (Data Processing)</span>
+          <span class="tag">Mission Planner / MAVLink</span>
+          <span class="tag">Custom GCS Dashboard</span>
+          <span class="tag">Signal Processing Libraries</span>
+        </div>
+      </div>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>Prior to this project, our team’s experience was primarily limited to basic circuit design and structured laboratory work. However, Phase 1 significantly expanded our skill set, introducing us to embedded systems programming using ESP32, sensor interfacing, wireless communication protocols, and the design of real-time data pipelines. One of the key challenges was handling and cross-validating asynchronous data streams from two different types of sensors. This required us to engage with signal processing concepts that had not yet been covered in our formal coursework, making the experience both challenging and highly rewarding.</p>
+    </div>
+  </section>
+
+  <!-- OVERALL REFLECTION -->
+  <section id="reflection" class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">08 · Overall Reflection on Phase 1</div>
+      <h2>Looking Back at the Journey So Far</h2>
+    </div>
+    <div class="pcard">
+      <h3>Schedule &amp; Progress</h3>
+      <div class="checklist" style="margin-top: 8px;">
+        <div class="check-item"><div class="check-icon done">✓</div>Problem statement and project objectives finalised</div>
+        <div class="check-item"><div class="check-icon done">✓</div>Literature survey completed — 6 papers reviewed and analysed</div>
+        <div class="check-item"><div class="check-icon done">✓</div>Research gap identification completed</div>
+        <div class="check-item"><div class="check-icon done">✓</div>System design and methodology (flowchart) finalised</div>
+        <div class="check-item"><div class="check-icon done">✓</div>Components and modules selected (ESP32, sensors, GPS, RF)</div>
+        <div class="check-item"><div class="check-icon done">✓</div>Basic implementation planning completed</div>
+        <div class="check-item"><div class="check-icon pending">○</div>Initial hardware setup and testing — in progress for Phase 2</div>
+      </div>
+    </div>
+    <div class="pcard">
+      <h3>Continuous Evaluation Process</h3>
+      <p>The PRC review sessions were more valuable than anticipated. Each review prompted tighter thinking — moving from broad statements to precise, measurable claims. The feedback loop of <em>define → present → receive critique → refine</em> became our working rhythm for Phase 1, and it noticeably improved the quality and precision of every section of this portfolio.</p>
+    </div>
+    <div class="pcard">
+      <h3>Quality of Work</h3>
+      <p>We believe the depth of our literature survey is one of the stronger outputs of Phase 1 — six papers covering complementary approaches gave us a well-rounded view of the state of the art. System design and methodology are conceptually sound. The area requiring the most development heading into Phase 2 is the specificity of our sensor fusion approach: we have the concept, but not yet the algorithmic detail.</p>
+    </div>
+    <div class="reflection">
+      <div class="ref-header">Team Reflection</div>
+      <p>Phase 1 helped us realise that engineering challenges extend beyond technical problem-solving to include clarity of thought and effective communication. While documenting our work in the e-portfolio, we noticed that concepts we initially believed we understood became unclear when we tried to express them precisely. This discomfort proved valuable, as it highlighted gaps in our understanding and guided us toward deeper learning. As a team, our collaboration improved when we assigned ownership of individual sections while still ensuring overall coherence. Unlike typical coursework, this project feels more authentic and high-stakes, which has increased our motivation as we transition into Phase 2.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-left">
+      <strong>MineGuard — Autonomous Aerial Landmine Detection System</strong>
+      Department of Electronics &amp; Communication Engineering · BITM Ballari (Autonomous, VTU)
+    </div>
+    <div class="footer-right">Project Phase 1 · E-Portfolio · 2026</div>
+  </footer>
+
+</div>
+
+<script>
+  // Scroll progress
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    document.getElementById('prog').style.width = pct + '%';
+  });
+
+  // Active nav highlighting
+  const sections = document.querySelectorAll('section[id], .team-strip');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        navLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { threshold: 0.25, rootMargin: '-60px 0px -60% 0px' });
+  document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
